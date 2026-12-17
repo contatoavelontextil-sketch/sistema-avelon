@@ -25,7 +25,8 @@
 
 .select-search{align-self:flex-start;margin:3px 0}.select-search-dialog{width:min(540px,90vw)}.select-search-dialog input{width:100%}.select-search-results{display:grid;gap:5px;max-height:45vh;overflow:auto;margin:12px 0}.select-search-results button{justify-content:flex-start;text-align:left}.select-search-results [aria-current=true]{outline:2px solid #b89b68}.finance-bars{display:grid;gap:10px}.finance-bars meter{width:100%}
 /* Notifications and safe synchronization across devices. */
-.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;border:1px solid #dddace;border-radius:12px;background:#fff;color:#34382e;cursor:pointer;margin-right:8px}
+.notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;padding:0;border:1px solid #dddace;border-radius:12px;background:#fff;color:#34382e;cursor:pointer;margin-right:8px}
+.notification-bell svg{flex:none;width:21px;height:21px}
 .notification-bell:hover{background:#f2efe7;border-color:#b89b68}.notification-bell:focus-visible{outline:3px solid #4b8bd6;outline-offset:2px}
 .notification-count{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:10px;background:#ad3535;color:white;font-size:10px;font-weight:700;border:2px solid white}
 .notification-settings{background:#f5f4ee;border:1px solid #e4e2d8;border-radius:14px;padding:16px;margin-bottom:18px}.notification-settings p{line-height:1.6}.notification-settings .form-actions{justify-content:flex-start;flex-wrap:wrap}

@@ -80,6 +80,10 @@ language plpgsql security definer set search_path=public,pg_temp as $$begin
  on conflict(recipient_id,dedup_key) do nothing;
 end $$;
 revoke all on function public.notification_emit(text,text,text,text,uuid,boolean,text,text) from public,anon,authenticated;
+create function public.notification_stage_name(p_stage text) returns text language sql stable security definer set search_path=public,pg_temp as $$
+ select coalesce((select x->>'label' from public.settings s cross join lateral jsonb_array_elements(coalesce(s.data#>'{production,stages}',public.default_stages())) x where s.user_id=public.workspace_owner() and x->>'key'=p_stage limit 1),p_stage)
+$$;
+revoke all on function public.notification_stage_name(text) from public,anon,authenticated;
 create function public.notification_record_change() returns trigger
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare row_data jsonb;module text;route text;label text;name text;detail text;visible boolean:=true;entity uuid;verb text;
@@ -91,7 +95,7 @@ begin
  case TG_TABLE_NAME
  when 'quotes' then module:='quotes';route:='quotes';label:='Orçamento';name:='#'||coalesce(row_data->>'base_number',row_data->>'number')||' · '||coalesce(row_data#>>'{client_snapshot,name}','Cliente');
   if TG_OP='INSERT' and (row_data->>'total')::numeric=0 then visible:=false;end if;
-  if TG_OP='UPDATE' and NEW.stage is distinct from OLD.stage then detail:='Etapa alterada de '||OLD.stage||' para '||NEW.stage||'.';end if;
+  if TG_OP='UPDATE' and NEW.stage is distinct from OLD.stage then detail:='Etapa alterada de '||public.notification_stage_name(OLD.stage)||' para '||public.notification_stage_name(NEW.stage)||'.';end if;
  when 'quote_items' then module:='quotes';route:='quotes';label:='Itens do orçamento';visible:=false;
  when 'clients' then module:='clients';route:='clients';label:='Cliente';name:=row_data->>'name';
  when 'suppliers' then module:='suppliers';route:='suppliers';label:='Fornecedor';name:=row_data->>'name';

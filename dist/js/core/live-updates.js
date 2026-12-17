@@ -6,7 +6,7 @@ export function canRefreshScreen(current,doc=document){
 export function realtimeJoin(user,token){return {topic:'realtime:avelon-'+user,event:'phx_join',payload:{access_token:token,config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[{event:'INSERT',schema:'public',table:'app_notifications',filter:'recipient_id=eq.'+user}]}},ref:'1',join_ref:'1'}}
 export function install(ctx){
  let socket=null,heartbeat=null,reconnect=null,ref=1,user=null,token=null,cursor='0',ready=false,polling=false,syncing=false,pending=false,timer=null,registration=null;
- let inbox=[],unread=0,status='Conectando…';
+ let inbox=[],unread=0,status='Conectando…',inboxDraw=null;
  const baseLoad=ctx.load,baseEnd=ctx.endSession,baseLogin=ctx.login;
  const uid=()=>ctx.session?.user?.id||ctx.profile?.id;
  const valid=()=>!!ctx.session&&!!ctx.profile?.active&&ctx.ensureSession();
@@ -28,7 +28,7 @@ export function install(ctx){
  }
  function scheduleSync(){pending=true;clearTimeout(timer);timer=setTimeout(synchronize,350)}
  async function readInbox(){
-  const data=await ctx.rpc('notification_inbox',{});inbox=data.rows||[];unread=data.unread||0;if(!ready)cursor=String(data.cursor||cursor);badge();return data;
+  const data=await ctx.rpc('notification_inbox',{});inbox=data.rows||[];unread=data.unread||0;if(!ready)cursor=String(data.cursor||cursor);badge();inboxDraw?.();return data;
  }
  async function catchUp(){
   if(polling||!valid()||!ready)return;polling=true;let changed=false;
@@ -74,6 +74,7 @@ export function install(ctx){
    box.querySelector('[data-notify-read]').onclick=async()=>{await ctx.rpc('notification_read',{p_id:null});await readInbox();draw()};
    box.querySelectorAll('[data-notify-open]').forEach(b=>b.onclick=async()=>{const n=inbox.find(n=>String(n.id)===b.dataset.notifyOpen);if(!n)return;await ctx.rpc('notification_read',{p_id:n.id});await readInbox();d.close();await ctx.load();if(ctx.routeAllowed(n.route))ctx.render(n.route);if(n.module==='finance'&&n.entity_id){const entry=ctx.business?.entries?.find(e=>e.id===n.entity_id);if(entry)ctx.entryDetails(entry.id)}if(['quotes','workflow'].includes(n.module)&&n.entity_id&&ctx.quotes.some(q=>q.id===n.entity_id))ctx.orderDialog(n.entity_id)});
   };
+  inboxDraw=draw;d.addEventListener('close',()=>{if(inboxDraw===draw)inboxDraw=null});
   readInbox().then(draw).catch(e=>{d.querySelector('#notification-inbox').textContent=e.message});
  }
  ctx.mountNotifications=()=>{badge();pendingBanner()};ctx.openNotifications=openInbox;
