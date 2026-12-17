@@ -1,5 +1,5 @@
 // Installation only: data still requires the authenticated online connection.
-// No service worker or offline cache stores company records, tokens or PDFs.
+// The notification worker does not cache company records, tokens or PDFs.
 export function install(ctx){
  let promptEvent=null;
  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;

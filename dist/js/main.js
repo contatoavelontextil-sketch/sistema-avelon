@@ -1,3 +1,4 @@
+import {install as installLiveUpdates} from './core/live-updates.js?v=20261111-v15a';
 import {install as installFinanceAnalysis} from './modules/finance-analysis.js?v=20261111-v15a';
 import {install as installOrderPayment} from './modules/order-payment.js?v=20261111-v15a';
 import {installSelectSearch} from './core/select-search.js?v=20261111-v15a';
@@ -56,6 +57,7 @@ installRegistries(ctx);installRegisterFields(ctx);
 installAttachments(ctx);
 installAppUpdates(ctx);
 installHelp(ctx);installUsage(ctx);installStorageManager(ctx);
+installLiveUpdates(ctx);
 installSelectSearch();
 ctx.start();
 
