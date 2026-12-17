@@ -101,7 +101,7 @@ begin
  when 'suppliers' then module:='suppliers';route:='suppliers';label:='Fornecedor';name:=row_data->>'name';
  when 'products' then module:='products';route:='products';label:='Produto';name:=row_data->>'name';
  when 'fin_entries' then module:='finance';route:='finance';label:='Lançamento financeiro';name:=row_data->>'description';
- when 'fin_settlements' then module:='finance';route:='finance';label:=case when coalesce((row_data->>'reversed')::boolean,false) then 'Estorno registrado' else 'Pagamento ou recebimento registrado' end;verb:='';
+ when 'fin_settlements' then module:='finance';route:='finance';entity:=(row_data->>'entry_id')::uuid;label:=case when coalesce((row_data->>'reversed')::boolean,false) then 'Estorno registrado' else 'Pagamento ou recebimento registrado' end;verb:='';
   select description into name from public.fin_entries where id=(row_data->>'entry_id')::uuid;detail:='Valor R$ '||replace(row_data->>'amount','.',',')||'; data '||(row_data->>'paid_on')||'.';
  when 'bank_accounts' then module:='bank';route:='bank';label:='Conta bancária';name:=row_data->>'name';
  when 'bank_lines' then module:='bank';route:='bank';label:='Conciliação bancária';name:=row_data->>'description';
